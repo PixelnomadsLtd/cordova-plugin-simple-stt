@@ -1,0 +1,28 @@
+{
+  "name": "cordova-plugin-simple-stt",
+  "version": "1.0.0",
+  "description": "Minimal native Speech-to-Text trigger for Android and iOS",
+  "cordova": {
+    "id": "cordova-plugin-simple-stt",
+    "platforms": [
+      "android",
+      "ios"
+    ]
+  },
+  "keywords": [
+    "ecosystem:cordova",
+    "cordova-android",
+    "cordova-ios",
+    "speech-to-text",
+    "stt"
+  ],
+  "license": "MIT",
+  "engines": {
+    "cordovaDependencies": {
+      "1.0.0": {
+        "cordova-android": ">=10.0.0",
+        "cordova-ios": ">=6.0.0"
+      }
+    }
+  }
+}

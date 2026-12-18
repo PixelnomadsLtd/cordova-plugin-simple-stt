@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        id="cordova-plugin-simple-stt"
+        version="1.0.0">
+
+    <name>SimpleStt</name>
+    <description>Minimal native Speech-to-Text trigger for Android and iOS</description>
+
+    <js-module src="www/simpleStt.js" name="SimpleStt">
+        <clobbers target="window.SimpleStt" />
+    </js-module>
+
+    <!-- Android -->
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="SimpleStt">
+                <param name="android-package" value="com.pixelnomads.stt.SimpleStt" />
+            </feature>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/*">
+            <uses-permission android:name="android.permission.RECORD_AUDIO" />
+        </config-file>
+
+        <source-file src="src/android/SimpleStt.java" target-dir="src/com/pixelnomads/stt" />
+    </platform>
+
+    <!-- iOS -->
+<!-- iOS -->
+    <platform name="ios">
+        <preference name="MICROPHONE_USAGE_DESCRIPTION" default="Used to capture audio for speech-to-text input." />
+        <preference name="SPEECH_RECOGNITION_USAGE_DESCRIPTION" default="Used to convert your spoken input into text." />
+
+        <config-file target="config.xml" parent="/*">
+            <feature name="SimpleStt">
+                <param name="ios-package" value="SimpleStt" />
+            </feature>
+        </config-file>
+
+        <config-file target="*-Info.plist" parent="NSMicrophoneUsageDescription">
+            <string>$MICROPHONE_USAGE_DESCRIPTION</string>
+        </config-file>
+        <config-file target="*-Info.plist" parent="NSSpeechRecognitionUsageDescription">
+            <string>$SPEECH_RECOGNITION_USAGE_DESCRIPTION</string>
+        </config-file>
+
+        <framework src="Speech.framework" />
+        <framework src="AVFoundation.framework" />
+
+        <source-file src="src/ios/SimpleStt.swift" />
+    </platform>
+</plugin>
