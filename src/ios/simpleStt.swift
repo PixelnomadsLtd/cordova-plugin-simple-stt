@@ -117,7 +117,7 @@ import AVFoundation
         self.commandDelegate.send(res, callbackId: cbId)
     }
 
-    private func resetSilenceTimer(timeout: TimeInterval = 1.5) {
+    private func resetSilenceTimer(timeout: TimeInterval = 5) {
         silenceTimer?.invalidate()
         silenceTimer = Timer.scheduledTimer(withTimeInterval: timeout, repeats: false) { [weak self] _ in
             self?.finishRecording(sendResult: true)
