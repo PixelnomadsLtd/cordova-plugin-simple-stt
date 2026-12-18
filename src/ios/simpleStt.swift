@@ -112,10 +112,9 @@ import AVFoundation
             "text": text,
             "isFinal": false
         ]
-        if let res = CDVPluginResult(status: CDVCommandStatus_OK, messageAs: payload) {
-            res.setKeepCallbackAs(true)
-            self.commandDelegate.send(res, callbackId: cbId)
-        }
+        let res = CDVPluginResult(status: CDVCommandStatus_OK, messageAs: payload)
+        res.setKeepCallbackAs(true)
+        self.commandDelegate.send(res, callbackId: cbId)
     }
 
     private func resetSilenceTimer(timeout: TimeInterval = 1.5) {
