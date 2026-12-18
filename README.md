@@ -49,7 +49,6 @@ function startDictation(textareaId) {
     window.SimpleStt.start(
         {
             language: navigator.language || '', // '' = device default
-            prompt: 'Speak now...'
         },
         function (res) {
             const text = (typeof res === 'string') ? res : (res.text || '');
