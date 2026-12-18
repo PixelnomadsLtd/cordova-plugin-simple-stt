@@ -75,17 +75,21 @@ import AVFoundation
 
             engine.prepare()
             try engine.start()
+            self.resetSilenceTimer(timeout: 5.0)
 
             self.recognitionTask = recognizer.recognitionTask(with: request) { [weak self] result, error in
                 guard let self = self else { return }
 
                 if let result = result {
-                    self.lastTranscript = result.bestTranscription.formattedString
-                    self.resetSilenceTimer()
+                    let text = result.bestTranscription.formattedString
+                    self.lastTranscript = text
 
                     if result.isFinal {
                         self.finishRecording(sendResult: true)
                         return
+                    } else {
+                        self.sendPartial(text)
+                        self.resetSilenceTimer()
                     }
                 }
 
@@ -102,9 +106,21 @@ import AVFoundation
         }
     }
 
-    private func resetSilenceTimer() {
+    private func sendPartial(_ text: String) {
+        guard let cbId = activeCallbackId, !text.isEmpty else { return }
+        let payload: [String: Any] = [
+            "text": text,
+            "isFinal": false
+        ]
+        if let res = CDVPluginResult(status: CDVCommandStatus_OK, messageAs: payload) {
+            res.setKeepCallbackAs(true)
+            self.commandDelegate.send(res, callbackId: cbId)
+        }
+    }
+
+    private func resetSilenceTimer(timeout: TimeInterval = 1.5) {
         silenceTimer?.invalidate()
-        silenceTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: false) { [weak self] _ in
+        silenceTimer = Timer.scheduledTimer(withTimeInterval: timeout, repeats: false) { [weak self] _ in
             self?.finishRecording(sendResult: true)
         }
     }
@@ -118,7 +134,11 @@ import AVFoundation
         activeCallbackId = nil
 
         if sendResult && !lastTranscript.isEmpty {
-            let res = CDVPluginResult(status: CDVCommandStatus_OK, messageAs: lastTranscript)
+            let payload: [String: Any] = [
+                "text": lastTranscript,
+                "isFinal": true
+            ]
+            let res = CDVPluginResult(status: CDVCommandStatus_OK, messageAs: payload)
             self.commandDelegate.send(res, callbackId: cbId)
         } else if sendResult {
             let res = CDVPluginResult(status: CDVCommandStatus_ERROR, messageAs: "NO_MATCH")
